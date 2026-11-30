@@ -57,6 +57,12 @@ kbd{font:600 14px "IBM Plex Sans",sans-serif;background:var(--panel);border:1px 
 .card+.card{margin-top:14px}
 .tip{border-left:4px solid var(--gr)}
 .fn{width:100%;border-collapse:collapse;font-size:15px}.fn th{text-align:left;font-weight:600;padding:7px 12px 7px 0;vertical-align:top;width:40%;border-bottom:1px solid var(--line)}.fn td{padding:7px 0;border-bottom:1px solid var(--line)}.tips{padding-left:20px;margin:0}.tips li{margin-bottom:8px}
+.lab{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:10px 0 18px}
+.labfig canvas{display:block;width:100%;height:auto;border-radius:8px;image-rendering:auto}.labwave{margin-top:8px}
+.labctl label{display:flex;justify-content:space-between;gap:10px;font-size:15px;margin-top:10px}.labctl output{font-variant-numeric:tabular-nums;color:var(--soft)}
+.labctl input[type=range]{width:100%;height:32px;accent-color:var(--or)}.labbtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.labnote{font-size:15px;color:var(--soft);margin:12px 0 0}
+.fn thead th{font-size:14px;color:var(--soft);font-weight:600;border-bottom:2px solid var(--line)}.fn td{padding:8px 10px 8px 0;vertical-align:top}.fn tbody th{width:22%}
+@media(max-width:760px){.lab{grid-template-columns:minmax(0,1fr)}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack th,.stack td{border:0;width:auto!important;padding:2px 0}}
 .ref{font-size:14px;color:var(--soft)}
 .quiz .q{margin:0 0 16px}
 .quiz p{margin:0 0 8px;font-weight:600}
@@ -216,33 +222,234 @@ const L=[
  q:[['Quelle réduction de bruit compare plusieurs images ?',['Spatial NR','Temporal NR'],1,'Temporal NR analyse plusieurs images.'],
     ['Pourquoi désactiver le nœud de bruit pendant le travail ?',['Il est lourd et ralentit la lecture','Il efface l’étalonnage','Il coupe le son'],0,'C’est un traitement lourd.']]}
 ];
-const X={};
-L.forEach(l=>{X[l.t]=null});
 
-Object.assign(X,{
-'À quoi sert l’étalonnage':{fn:[['Corriger','Exposition, balance, contraste, homogénéité'],['Isoler','Qualificateur, fenêtres, Magic Mask'],['Créer','Look, ambiance, rendu film']],tips:['Montez d’abord, étalonnez ensuite : inutile d’étalonner un plan qui sera coupé.','Regardez votre film le lendemain avec un œil neuf avant de valider les couleurs.']},
-'L’écran de la page Étalonnage':{fn:[['Galerie','Stills, albums, PowerGrades'],['Éditeur de nœuds','La recette de chaque plan'],['Palettes','Primaries, HDR, Curves, ColorSlice, Warper, Qualifier, Window, Tracker, Magic Mask…'],['Shift+D','Comparer avec / sans étalonnage']],tips:['Panneau perdu : Espace de travail > Réinitialiser l’interface.']},
-'Lire les scopes':{fn:[['Forme d’onde','Luminosité de bas (noir) en haut (blanc)'],['Parade','R, V, B séparés : repère les dominantes'],['Vectorscope','Teinte et saturation'],['Skin Tone Indicator','Ligne des tons chair']],tips:['Choisissez une zone neutre (mur, chemise blanche) pour juger la balance sur la parade.','Ne cherchez pas à remplir toute la hauteur pour une scène de nuit : respectez l’ambiance.']},
-'Les roues primaires':{fn:[['Lift','Ombres'],['Gamma','Tons moyens'],['Gain','Hautes lumières'],['Offset','Toute l’image'],['Roues Log','Shadow, Midtone, Highlight : zones plus étroites']],tips:['Réglez d’abord la luminosité (molettes), ensuite la couleur (points centraux).','Petits gestes : un léger déplacement suffit souvent.']},
-'Balance, contraste, saturation':{fn:[['Temp / Tint','Bleu ↔ orange / vert ↔ magenta'],['Contrast / Pivot','Relief et point d’appui'],['Color Boost','Saturation douce des couleurs ternes'],['Mid/Detail','Netteté des détails moyens'],['Alt+Maj+C','Auto Color']],tips:['Baisser légèrement Mid/Detail adoucit la peau.','Des couleurs trop vives font vite « amateur » : préférez Color Boost à Sat.']},
-'La palette HDR':{fn:[['Black, Dark, Shadow','Les ombres, de la plus profonde à la plus claire'],['Light, Highlight, Specular','Les lumières, jusqu’aux reflets'],['Global','Réglages pour toute l’image']],tips:['Beaucoup d’étalonneurs l’utilisent pour l’exposition : ses zones se fondent sans cassure.']},
-'Les courbes':{fn:[['Custom','Courbe de luminosité et de contraste'],['Hue vs Sat','Saturation d’une teinte'],['Hue vs Hue','Changer une teinte en une autre'],['Lum vs Sat','Saturation selon la luminosité']],tips:['Une courbe trop forte se voit : restez discret.','Hue vs Hue peut rendre un ciel plus cyan ou un feuillage plus jaune.']},
-'Un nœud, une intention':{fn:[['Alt+S','Nœud en série'],['Ctrl+D','Activer / désactiver'],['Étiquette','Nommer le nœud']],tips:['Un nœud vide ne coûte rien : n’hésitez pas à en créer un pour chaque idée.']},
-'Série, parallèle, couche, externe':{fn:[['Alt+S','Série'],['Alt+P','Parallèle'],['Alt+L','Couche'],['Alt+O','Externe'],['Alt+C / Q / G / B','Nœud + fenêtre ronde / linéaire / polygonale / courbe']],tips:['Utilisez le parallèle pour plusieurs corrections locales qui ne doivent pas s’influencer.']},
-'Une structure type':{fn:[['Ctrl+Alt+G','Grab Still'],['Apply Grade','Appliquer l’étalonnage d’une image fixe'],['Clic du milieu','Copier un étalonnage vers les plans sélectionnés'],['PowerGrades','Partagés entre projets']],tips:['Nommez la structure dans la Galerie (« Base interview ») pour la retrouver vite.']},
-'Le qualificateur':{fn:[['HSL','Teinte, saturation, luminance'],['3D','Sélection en traçant des lignes'],['Shift+H','Surbrillance'],['Matte Finesse','Clean Black, Clean White, Blur Radius']],tips:['Toujours dans un nouveau nœud.','Pour la peau, combinez qualificateur et fenêtre : la sélection ne déborde pas sur le décor.']},
-'Les fenêtres (Power Windows)':{fn:[['Linear','Bande droite, idéale pour un ciel'],['Circle','Visage, vignettage'],['Polygon','Formes droites'],['Curve','Contour libre'],['Gradient','Dégradé']],tips:['Bord très doux = correction invisible.','Plusieurs fenêtres dans un même nœud travaillent ensemble.']},
-'Le Tracker de fenêtres':{fn:[['Suivi avant / arrière','Analyser le plan'],['Image par image','Corriger un passage difficile']],tips:['Plus la fenêtre englobe une zone contrastée, plus le suivi est fiable.']},
-'Magic Mask (Studio)':{fn:[['Clic bleu','Ajouter au masque'],['Clic rouge','Exclure du masque'],['Pinceau','Retouche image par image'],['Matte Finesse','Adoucir et nettoyer le masque']],tips:['Centrez vos clics sur la partie voulue.','Combinez avec un nœud externe pour traiter le sujet et le fond séparément.']},
-'ColorSlice et Color Warper':{fn:[['ColorSlice','7 tranches : R, V, B, cyan, magenta, jaune, peau'],['Hue / Density / Saturation','Réglages de chaque tranche'],['Color Warper','Chroma Warp, ou Hue-Saturation / Chroma-Luma']],tips:['La tranche tons chair de ColorSlice est idéale pour harmoniser les peaux.']},
-'Log et Rec.709':{fn:[['Log','Image plate, riche en informations'],['Rec.709','Norme du web et de la télévision']],tips:['Exemples de Log : S-Log (Sony), V-Log (Panasonic), C-Log (Canon), Apple Log (iPhone).']},
-'La gestion des couleurs (RCM)':{fn:[['DaVinci YRGB Color Managed','Active la gestion'],['Automatic Color Management','Réglage simplifié SDR / HDR'],['Input Color Space','Espace de chaque clip'],['Output Color Space','Espace du fichier livré']],tips:['Choisissez la gestion des couleurs au début du projet : changer en cours d’étalonnage modifie le rendu de tous les plans.']},
-'LUT et Color Space Transform':{fn:[['Color Space Transform','Conversion d’espace dans un nœud'],['LUT','Clic droit sur un nœud'],['Key Output Gain','Doser un nœud'],['Generate LUT','Exporter votre look']],tips:['Une LUT créative se place après la conversion, jamais sur une image encore en Log.']},
-'Raccorder les plans':{fn:[['Ctrl+Alt+G','Capturer une référence'],['Ctrl+Alt+W','Écran partagé'],['Shot Match to This Clip','Correspondance automatique']],tips:['Raccordez d’abord la luminosité, puis la couleur.']},
-'Groupes et étalonnage de timeline':{fn:[['Add Into New Group','Créer un groupe'],['Group Pre-Clip','Avant chaque plan'],['Group Post-Clip','Après chaque plan'],['Timeline','Tout le film']],tips:['Un groupe par caméra pour la conversion, un groupe par scène pour le look.']},
-'Créer un look':{fn:[['Film Look Creator','Grain, halation, bloom, vignettage (Studio)'],['Versions locales','Comparer plusieurs looks'],['Galerie','Garder ses looks']],tips:['Vérifiez toujours la peau sur le vectorscope après un look appuyé.']},
-'Réduire le bruit et finir':{fn:[['Temporal NR','Bruit, sur plusieurs images'],['Spatial NR','Bruit, dans l’image'],['Shift+D','Avant / après']],tips:['Réduction de bruit avant le look : on nettoie, puis on embellit.']}
-});
+const LABS={'Les roues primaires':['wheels'],'Balance, contraste, saturation':['balance','sat'],'La palette HDR':['hdr'],'Les courbes':['curves'],'Le qualificateur':['qual'],'Les fenêtres (Power Windows)':['win'],'ColorSlice et Color Warper':['slice'],'Log et Rec.709':['log'],'La gestion des couleurs (RCM)':['log'],'Créer un look':['looks']};
+const X={
+'À quoi sert l’étalonnage':{fn:[
+ ['Corriger','Rendre l’image techniquement juste : noirs et blancs bien placés, pas de dominante de couleur, plans d’une même scène identiques.','Toujours en premier. Un look posé sur une image mal exposée amplifie les défauts.'],
+ ['Isoler','Corriger une zone précise sans toucher au reste, grâce au qualificateur, aux fenêtres ou à Magic Mask.','Visage trop sombre, ciel trop blanc, vêtement trop vif.'],
+ ['Créer','Donner une ambiance : chaleur, froideur, rendu pellicule.','En dernier, et souvent au niveau du groupe ou de toute la timeline.']],
+ tips:['Montez d’abord, étalonnez ensuite : inutile d’étalonner un plan qui sera coupé.','Regardez votre film le lendemain avec un œil neuf avant de valider les couleurs.']},
+'L’écran de la page Étalonnage':{fn:[
+ ['Galerie','Stocke des images fixes (stills) qui gardent chacune l’étalonnage complet du plan d’où elles viennent.','Sert à comparer deux plans et à recopier un étalonnage.'],
+ ['Éditeur de nœuds','La « recette » du plan sélectionné, étape par étape.','Lire de gauche à droite.'],
+ ['Palettes','Les outils : Primaries, HDR, Curves, ColorSlice, Color Warper, Qualifier, Window, Tracker, Magic Mask, Blur, Key, Sizing, Motion Effects.','Une seule palette s’affiche à la fois au centre ; changez d’onglet en bas.'],
+ ['Shift+D','Contourne tout l’étalonnage et les effets du plan.','Le réflexe pour juger si votre travail améliore vraiment l’image.']],
+ tips:['Panneau perdu : Espace de travail > Réinitialiser l’interface.']},
+'Lire les scopes':{fn:[
+ ['Forme d’onde','Chaque colonne de l’image devient une colonne de points ; la hauteur d’un point = sa luminosité (bas = noir, haut = blanc).','Pour régler l’exposition : la courbe doit occuper presque toute la hauteur sans s’écraser en haut (blancs brûlés) ni en bas (noirs bouchés).'],
+ ['Parade','La même chose, mais séparée en trois colonnes : rouge, vert, bleu.','Sur une zone qui devrait être neutre, les trois doivent être à la même hauteur ; sinon, il y a une dominante.'],
+ ['Vectorscope','Un cercle : la direction d’un point donne sa teinte, sa distance au centre sa saturation.','Une image très colorée s’étale loin du centre ; une image terne reste ramassée au milieu.'],
+ ['Skin Tone Indicator','Une ligne dans le vectorscope, à l’angle traditionnel des tons chair.','Toutes les peaux, claires ou foncées, doivent se placer près de cette ligne.']],
+ tips:['Jugez la balance sur une zone neutre (mur, chemise blanche, ciel gris).','Une scène de nuit n’a pas à remplir toute la hauteur : respectez l’ambiance.']},
+'Les roues primaires':{fn:[
+ ['Lift','Son influence est maximale au noir et diminue jusqu’à disparaître au blanc. La molette déplace le point noir : vers la gauche, les noirs plongent et le contraste augmente ; vers la droite, ils s’éclaircissent et l’image se « délave ».','Placer le noir de l’image. Le point central teinte les ombres (ex. ombres légèrement bleutées).'],
+ ['Gamma','Agit surtout sur les tons moyens ; son influence diminue vers le noir et le blanc. Vers la gauche, l’image s’assombrit ; vers la droite, elle s’éclaircit.','Régler la luminosité générale perçue. Attention : un très grand réglage peut aussi bouger les noirs et les blancs.'],
+ ['Gain','L’inverse de Lift : influence maximale au blanc, nulle au noir. Il déplace le point blanc ; poussé trop loin, les blancs « clippent » (deviennent blanc pur sans détail).','Placer le blanc de l’image. Le point central teinte les hautes lumières.'],
+ ['Offset','Décale linéairement toute l’image, des noirs aux blancs, sans rien comprimer.','Rééquilibrer une dominante générale, ou caler le noir avec Contrast et Pivot.'],
+ ['Roues Log','Shadow, Midtone et Highlight : mêmes idées mais sur des plages plus étroites, définies par Low Range, High Range et Pivot.','Très efficaces sur des images Log ; plus délicates sur des images déjà normales.']],
+ tips:['Les zones de Lift, Gamma et Gain se chevauchent largement : c’est ce qui rend les corrections douces et naturelles.','Réglez d’abord les molettes (luminosité), ensuite les points centraux (couleur).','Double-cliquez sur le nom d’un réglage pour le remettre à zéro.']},
+'Balance, contraste, saturation':{fn:[
+ ['Temp','Un Gain coloré limité à l’axe orange ↔ bleu, celui de la lumière naturelle. De −4000 à +4000, 0 = neutre.','Corriger un plan trop bleu (ombre, ciel couvert) ou trop orange (ampoule).'],
+ ['Tint','Un Gain coloré sur l’axe vert ↔ magenta, celui des éclairages artificiels. De −100 à +100.','Corriger la teinte verte des néons (vers le magenta) ou l’inverse.'],
+ ['Contrast','Écarte (ou rapproche) les parties sombres et claires autour du Pivot. Par défaut, il applique une courbe en S pour ne pas écraser noirs et blancs.','Donner ou retirer du relief en un seul geste.'],
+ ['Pivot','Le point d’appui du contraste.','Image sombre : pivot plus bas, pour ne pas boucher les ombres. Image claire : pivot plus haut.'],
+ ['Mid/Detail','Augmente le contraste des zones riches en détails (impression de netteté) ; en négatif, adoucit les zones peu détaillées. De −100 à +100.','Valeur légèrement négative pour adoucir une peau.'],
+ ['Color Boost','Saturation « vibrance » : renforce surtout les couleurs peu saturées, beaucoup moins celles déjà vives. De −100 à +100.','Plus naturel que la saturation pour donner de la vie à une image terne.'],
+ ['Shadows / Highlights','Shadows éclaircit ou assombrit seulement les ombres ; Highlights récupère les hautes lumières brûlées en les fondant aux tons moyens.','Ciel trop blanc : baisser Highlights.'],
+ ['Saturation / Hue','Saturation agit uniformément sur toutes les couleurs (50 = neutre, 0 = noir et blanc, 100 = doublée). Hue fait tourner toutes les teintes (50 = neutre).','Saturation globale : avec modération.'],
+ ['Lum Mix','Dose la part des réglages de contraste « luminance seule » (Y) par rapport aux réglages RVB. 100 par défaut.','À laisser par défaut au début.'],
+ ['Auto Color (Alt+Maj+C)','Équilibre automatiquement noirs et blancs du plan, avec le moteur d’IA de Resolve ; conçu pour du Rec.709 gamma 2.4.','Point de départ, à affiner. Fonctionne mieux avec la gestion des couleurs activée.']],
+ tips:['Préférez Color Boost à Saturation : les couleurs déjà vives ne deviennent pas criardes.','Des couleurs trop saturées font vite « amateur ».']},
+'La palette HDR':{fn:[
+ ['Black','Le point noir et les ombres les plus profondes.','Densifier ou déboucher le fond de l’image.'],
+ ['Dark','Les ombres profondes.','Couleur ou contraste des zones sombres.'],
+ ['Shadow','Les ombres moyennes.','Éclaircir un visage dans l’ombre sans toucher au ciel.'],
+ ['Light','Les tons clairs.','Ajuster la peau et les surfaces claires.'],
+ ['Highlight','Les hautes lumières.','Calmer un ciel trop lumineux.'],
+ ['Specular','Les reflets et points les plus brillants.','Domestiquer un soleil ou un reflet trop fort.'],
+ ['Global','Réglages qui s’appliquent à toute l’image (dont Black Offset).','Réglage d’ensemble après les zones.']],
+ tips:['Les zones se chevauchent et se fondent : les corrections restent naturelles.','On peut déplacer les limites de chaque zone dans le panneau des zones.','Elle sert aussi en SDR : beaucoup d’étalonneurs l’utilisent pour l’exposition.']},
+'Les courbes':{fn:[
+ ['Custom','La courbe de base : l’axe horizontal est l’entrée (de noir à blanc), l’axe vertical la sortie. Monter un point éclaircit cette zone.','Courbe en S légère pour le contraste ; point noir légèrement relevé pour des noirs doux.'],
+ ['Hue vs Hue','Transforme une teinte en une autre.','Rendre un ciel plus cyan, un feuillage plus jaune.'],
+ ['Hue vs Sat','Change la saturation d’une seule teinte.','Calmer une pelouse trop verte ou un vêtement trop rouge.'],
+ ['Hue vs Lum','Éclaircit ou assombrit une seule teinte.','Assombrir un ciel bleu pour le rendre plus dense.'],
+ ['Lum vs Sat','Change la saturation selon la luminosité.','Désaturer les ombres : rendu plus « cinéma ».'],
+ ['Sat vs Sat / Sat vs Lum','Agit selon le niveau de saturation existant.','Calmer seulement les couleurs déjà très saturées.']],
+ tips:['Une courbe trop marquée se voit : restez discret.','Ajoutez des points de part et d’autre de la zone à corriger pour bloquer le reste de la courbe.']},
+'Un nœud, une intention':{fn:[
+ ['Alt+S','Ajoute un nœud en série après le nœud sélectionné.','Un nœud par idée : exposition, balance, contraste, look.'],
+ ['Ctrl+D','Active ou désactive le nœud sélectionné.','Voir précisément ce qu’apporte chaque étape.'],
+ ['Étiquette','Nom affiché sur le nœud.','Indispensable dès qu’il y a plus de trois nœuds.']],
+ tips:['Un nœud vide ne coûte rien : n’hésitez pas à en créer un pour chaque idée.','Créez un nouveau nœud avant toute fenêtre ou qualificateur, sinon la correction générale devient locale.']},
+'Série, parallèle, couche, externe':{fn:[
+ ['Série (Alt+S)','Chaque nœud travaille sur le résultat du précédent.','Le cas le plus courant.'],
+ ['Parallèle (Alt+P)','Plusieurs nœuds partent de la même image, puis un mixeur les additionne.','Plusieurs corrections locales indépendantes (visage, ciel, fond).'],
+ ['Couche (Alt+L)','Comme des calques : le nœud du bas passe au-dessus ; un mode de fusion peut être choisi.','Superposer un effet avec un mode de fusion.'],
+ ['Externe (Alt+O)','Reprend la sélection du nœud précédent et corrige tout le reste.','Éclairer le visage, puis assombrir l’arrière-plan.'],
+ ['Alt+C / Q / G / B','Nœud en série avec une fenêtre déjà active : cercle, linéaire, polygone, courbe.','Gagner du temps sur les corrections localisées.']],
+ tips:['Le parallèle évite qu’une correction locale influence la suivante.']},
+'Une structure type':{fn:[
+ ['Grab Still (Ctrl+Alt+G)','Capture l’image et son étalonnage complet dans la Galerie.','Créer une référence ou un modèle de structure.'],
+ ['Apply Grade','Applique l’étalonnage d’une image fixe aux plans sélectionnés.','Réutiliser une structure ou un look.'],
+ ['Clic du milieu','Copie l’étalonnage d’une vignette, d’une image fixe ou d’une mémoire vers les plans sélectionnés.','La façon la plus rapide de recopier.'],
+ ['PowerGrades','Albums de la Galerie partagés entre tous les projets.','Vos structures et looks personnels.']],
+ tips:['Nommez la structure dans la Galerie (« Base interview ») pour la retrouver vite.']},
+'Le qualificateur':{fn:[
+ ['HSL','Sélectionne selon la teinte (Hue), la saturation et la luminance ; chaque critère a sa plage et sa douceur.','Le mode par défaut, idéal pour peau, ciel, vêtement.'],
+ ['Qualificateur 3D','Sélection en traçant des lignes sur les couleurs à garder (et à exclure).','Sélections propres très rapides.'],
+ ['Shift+H','Surbrillance : montre la zone sélectionnée.','Toujours vérifier la sélection avant de corriger.'],
+ ['Matte Finesse','Clean Black bouche les trous dans le noir, Clean White dans le blanc, Blur Radius adoucit les bords.','Obtenir une sélection sans « grésillement ».']],
+ tips:['Toujours dans un nouveau nœud.','Pour la peau, combinez qualificateur et fenêtre : la sélection ne déborde pas sur le décor.']},
+'Les fenêtres (Power Windows)':{fn:[
+ ['Linear','Une bande droite à bord doux.','Assombrir un ciel, un sol.'],
+ ['Circle','Ellipse réglable.','Éclairer un visage, faire un vignettage.'],
+ ['Polygon','Forme à côtés droits.','Fenêtre, porte, objet géométrique.'],
+ ['Curve','Contour libre point par point.','Une voiture, une silhouette.'],
+ ['Gradient','Dégradé progressif.','Transition douce sur une partie de l’image.'],
+ ['Softness','Adoucit le bord de la fenêtre.','Plus c’est doux, plus l’effet est invisible.']],
+ tips:['Plusieurs fenêtres dans un même nœud travaillent ensemble pour limiter la correction.','Inversez la fenêtre (ou utilisez un nœud externe) pour corriger l’extérieur.']},
+'Le Tracker de fenêtres':{fn:[
+ ['Suivi avant / arrière','Analyse le plan et déplace la fenêtre avec le sujet.','Dès que le sujet ou la caméra bouge.'],
+ ['Image par image','Avance ou recule d’une seule image.','Corriger un passage où le suivi décroche.']],
+ tips:['Plus la fenêtre englobe une zone contrastée, plus le suivi est fiable.']},
+'Magic Mask (Studio)':{fn:[
+ ['Clic bleu','Clic positif : désigne la personne, l’objet ou la partie (visage, cheveux, bras, vêtement) à isoler.','Centrez le clic sur la partie voulue.'],
+ ['Clic rouge','Clic soustractif : exclut ce qui ne doit pas faire partie du masque.','Un objet de couleur proche pris par erreur.'],
+ ['Pinceau','Ajoute ou retire manuellement une zone, image par image.','Retouches ponctuelles.'],
+ ['Matte Finesse','Adoucit, élargit ou resserre le masque.','Bords de cheveux, contours difficiles.']],
+ tips:['La version 2 n’a plus de modes Personne et Objet séparés.','Combinez avec un nœud externe pour traiter le sujet et le fond séparément.']},
+'ColorSlice et Color Warper':{fn:[
+ ['7 tranches','Rouge, vert, bleu, cyan, magenta, jaune, plus une tranche dédiée aux tons chair.','Modifier une famille de couleurs entière.'],
+ ['Center','Seul réglage de sélection : décale légèrement le centre de la plage de couleurs.','Viser précisément la couleur voulue.'],
+ ['Hue','Change la teinte de la tranche, sans changer ce qui est sélectionné.','Un rouge plus orangé, un vert plus jaune.'],
+ ['Density','Fonce les couleurs saturées de la tranche, comme un procédé pellicule soustractif.','Couleurs plus riches, plus « film ».'],
+ ['Saturation','Change la saturation de façon soustractive : une couleur plus saturée ne devient pas plus lumineuse.','Évite l’effet fluo.'],
+ ['Color Warper','Une grille de couleurs déformable, en mode Chroma Warp ou Hue-Saturation / Chroma-Luma.','Déplacer une couleur vers une autre de façon visuelle.']],
+ tips:['ColorSlice donne des transitions plus douces que le qualificateur HSL.','La tranche tons chair harmonise les peaux en un geste.']},
+'Log et Rec.709':{fn:[
+ ['Log','Enregistrement qui compresse ombres et lumières pour conserver un maximum d’informations : l’image paraît grise et plate.','S-Log (Sony), V-Log (Panasonic), C-Log (Canon), Apple Log (iPhone)…'],
+ ['Rec.709','La norme d’affichage du web et de la télévision HD.','L’espace de sortie le plus courant.'],
+ ['Conversion','Transformer le Log en image normale avant d’étalonner.','Gestion des couleurs du projet, ou nœud Color Space Transform.']],
+ tips:['Ne corrigez jamais un plan Log « à l’œil » à coups de contraste : convertissez d’abord.']},
+'La gestion des couleurs (RCM)':{fn:[
+ ['DaVinci YRGB Color Managed','Active la gestion des couleurs de Resolve (RCM).','Dans Réglages du projet > Color Management > Color science.'],
+ ['Automatic Color Management','Mode simplifié : on choisit SDR ou HDR, Resolve devine l’espace de chaque fichier.','Le plus simple pour débuter.'],
+ ['Préréglages','En mode manuel : SDR Rec.709 (par défaut), SDR P3 Broadcast, HDR…','Choisir selon la livraison principale.'],
+ ['Input Color Space','L’espace d’origine d’un clip ; par défaut Rec.709 Gamma 2.4 si non reconnu.','Clic droit sur le clip dans le chutier pour le corriger.'],
+ ['Output Color Space','L’espace du fichier livré.','Peut être changé à tout moment pour faire plusieurs versions.']],
+ tips:['Choisissez la gestion des couleurs au début : la changer en cours d’étalonnage modifie le rendu de tous les plans.']},
+'LUT et Color Space Transform':{fn:[
+ ['Color Space Transform','Effet qui convertit d’un espace (et gamma) vers un autre dans un nœud.','Sans gestion automatique, en dernier nœud.'],
+ ['LUT technique','Table de conversion fournie par un fabricant.','Convertir un Log de caméra.'],
+ ['LUT créative','Un look tout prêt.','Toujours après la conversion, jamais sur une image Log.'],
+ ['Key Output Gain','Dose l’intensité du nœud.','Atténuer une LUT trop forte.'],
+ ['Generate LUT','Exporte votre étalonnage en LUT.','Réutiliser un look dans un autre logiciel ou sur un moniteur de tournage.']],
+ tips:['Une LUT ne remplace pas la correction : elle s’applique sur une image déjà bien exposée.']},
+'Raccorder les plans':{fn:[
+ ['Grab Still (Ctrl+Alt+G)','Capture la référence.','Sur le plan le plus représentatif.'],
+ ['Écran partagé (Ctrl+Alt+W)','Affiche référence et plan en cours côte à côte.','Comparer à l’œil et sur la parade.'],
+ ['Shot Match to This Clip','Rapproche automatiquement le plan de la référence (moteur d’IA).','Point de départ, à affiner.']],
+ tips:['Raccordez d’abord la luminosité, puis la couleur.']},
+'Groupes et étalonnage de timeline':{fn:[
+ ['Add Into New Group','Crée un groupe avec les plans sélectionnés.','Une caméra ou une scène.'],
+ ['Group Pre-Clip','Agit sur tous les plans du groupe, avant leur correction propre.','Conversion commune d’une caméra.'],
+ ['Clip','La correction de chaque plan.','Ajustements individuels.'],
+ ['Group Post-Clip','Agit sur tous les plans du groupe, après leur correction.','Le look de la scène.'],
+ ['Timeline','Agit sur tout le film.','Grain, look global.']],
+ tips:['Un groupe par caméra pour la conversion, un groupe par scène pour le look.']},
+'Créer un look':{fn:[
+ ['Film Look Creator (Studio)','Regroupe grain, halation (halo rouge autour des lumières), bloom et vignettage.','Rendu pellicule, au niveau Timeline.'],
+ ['Versions locales','Plusieurs étalonnages sur un même plan, entre lesquels on bascule.','Comparer des looks avant de choisir.'],
+ ['Galerie / PowerGrades','Conserver ses looks.','Les retrouver dans tous les projets.']],
+ tips:['Vérifiez toujours la peau sur le vectorscope après un look appuyé.']},
+'Réduire le bruit et finir':{fn:[
+ ['Temporal NR','Compare plusieurs images successives pour distinguer le bruit du détail.','Le plus efficace sur un plan fixe ou peu mobile.'],
+ ['Spatial NR','Réduit le bruit à l’intérieur de chaque image.','Complément du temporel.'],
+ ['Shift+D','Avant / après global.','Contrôle final.']],
+ tips:['Réduction de bruit avant le look : on nettoie, puis on embellit.','Désactivez le nœud de bruit (Ctrl+D) pendant le travail.']}
+};
+
+/* ===== Laboratoire : image de démonstration + réglages en direct + forme d'onde ===== */
+const LW=360,LH=200;
+function scene(log){const c=document.createElement('canvas');c.width=LW;c.height=LH;const g=c.getContext('2d');
+ let gr=g.createLinearGradient(0,0,0,120);gr.addColorStop(0,'#2f6fc4');gr.addColorStop(1,'#a9cdea');g.fillStyle=gr;g.fillRect(0,0,LW,130);
+ g.fillStyle='#fff6d8';g.beginPath();g.arc(300,40,18,0,7);g.fill();
+ g.fillStyle='#4f8a3a';g.beginPath();g.moveTo(0,120);g.quadraticCurveTo(90,80,180,118);g.quadraticCurveTo(260,95,360,115);g.lineTo(360,200);g.lineTo(0,200);g.fill();
+ g.fillStyle='#2c4f22';g.fillRect(0,150,LW,50);
+ g.fillStyle='#1a1a1a';g.fillRect(20,128,70,60);g.fillStyle='#0b0b0b';g.fillRect(30,140,22,48);
+ g.fillStyle='#b8322e';g.beginPath();g.moveTo(150,200);g.quadraticCurveTo(150,138,185,134);g.quadraticCurveTo(220,138,220,200);g.fill();
+ g.fillStyle='#d9a27c';g.beginPath();g.ellipse(185,110,19,23,0,0,7);g.fill();
+ g.fillStyle='#3a2416';g.beginPath();g.ellipse(185,94,20,12,0,3.1,6.3);g.fill();
+ g.fillStyle='#e8e4dc';g.fillRect(260,135,70,50);g.fillStyle='#c9c4b8';g.fillRect(260,175,70,10);
+ const d=g.getImageData(0,0,LW,LH);
+ if(log)for(let i=0;i<d.data.length;i+=4){const y=(d.data[i]*.3+d.data[i+1]*.59+d.data[i+2]*.11);for(let k=0;k<3;k++){let v=d.data[i+k]/255;v=.18+.62*Math.pow(v,.55);v=y/255*.0+v;const m=(y/255);d.data[i+k]=255*(v*.6+(.18+.62*Math.pow(m,.55))*.4)}}
+ return d}
+const SRC={n:null,l:null};
+const cl=v=>v<0?0:v>1?1:v;
+const lum=(r,g,b)=>.2126*r+.7152*g+.0722*b;
+const smooth=(e0,e1,x)=>{const t=cl((x-e0)/(e1-e0));return t*t*(3-2*t)};
+function hsv(r,g,b){const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;if(d){if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360}return[h,mx?d/mx:0,mx]}
+/* chaque laboratoire : curseurs [id, libellé, min, max, défaut, pas] + fonction pixel(r,g,b,p,x,y) -> [r,g,b] */
+const LAB={
+ wheels:{s:[['lift','Lift (ombres)',-.3,.3,0,.01],['gamma','Gamma (tons moyens)',-.4,.4,0,.01],['gain','Gain (hautes lumières)',.6,1.5,1,.01],['offset','Offset (toute l’image)',-.2,.2,0,.01]],
+  f:(c,p)=>c.map(v=>{v=v*p.gain+p.lift*(1-v);v=cl(v);v=Math.pow(v,1/(1+p.gamma*2));return cl(v+p.offset)}),
+  note:'Lift agit surtout près du noir et s’efface vers le blanc ; Gain fait l’inverse ; Gamma travaille le milieu ; Offset décale tout.'},
+ balance:{s:[['temp','Temp (bleu ↔ orange)',-1,1,0,.01],['tint','Tint (vert ↔ magenta)',-1,1,0,.01],['contrast','Contrast',.5,1.6,1,.01],['pivot','Pivot',.25,.75,.435,.005]],
+  f:(c,p)=>{let[r,g,b]=c;r*=1+p.temp*.18;b*=1-p.temp*.18;g*=1-p.tint*.12;r*=1+p.tint*.05;b*=1+p.tint*.05;return[r,g,b].map(v=>{v=cl(v);const x=(v-p.pivot)*p.contrast+p.pivot;return cl(x)})},
+  note:'Temp et Tint agissent comme un Gain coloré. Contrast écarte ombres et lumières autour du Pivot.'},
+ sat:{s:[['sat','Saturation (50 = neutre)',0,100,50,1],['boost','Color Boost',-100,100,0,1],['hue','Hue (50 = neutre)',0,100,50,1]],
+  f:(c,p)=>{let[r,g,b]=c;const y=lum(r,g,b);const[,s]=hsv(r,g,b);const k=(p.sat/50)*(1+p.boost/100*(1-s)*1.5);r=y+(r-y)*k;g=y+(g-y)*k;b=y+(b-y)*k;
+   const a=(p.hue-50)/50*Math.PI;if(a){const cs=Math.cos(a),sn=Math.sin(a),i=(r+g+b)/3;const u=r-i,v=g-i,w=b-i;const q=(1/Math.sqrt(3));r=i+u*cs+(q*(w-v))*sn*1.7;g=i+v*cs+(q*(u-w))*sn*1.7;b=i+w*cs+(q*(v-u))*sn*1.7}
+   return[r,g,b].map(cl)},
+  note:'Saturation agit partout de la même façon. Color Boost relève surtout les couleurs ternes (mur, ciel pâle) et touche peu la chemise rouge, déjà vive.'},
+ hdr:{s:[['dark','Dark',-1,1,0,.01],['shadow','Shadow',-1,1,0,.01],['light','Light',-1,1,0,.01],['spec','Specular',-1,1,0,.01]],
+  f:(c,p)=>{const y=lum(...c);const w={dark:1-smooth(.02,.25,y),shadow:smooth(.05,.25,y)*(1-smooth(.3,.55,y)),light:smooth(.4,.6,y)*(1-smooth(.75,.92,y)),spec:smooth(.78,.95,y)};
+   const e=p.dark*w.dark+p.shadow*w.shadow+p.light*w.light+p.spec*w.spec;const k=Math.pow(2,e);return c.map(v=>cl(v*k))},
+  note:'Chaque zone ne touche que sa plage de luminosité, avec des transitions douces. Essayez Dark pour déboucher la porte sombre, Specular pour calmer le soleil.'},
+ curves:{s:[['s','Courbe en S (contraste doux)',-1,1,0,.01],['blk','Relever le point noir (noirs laiteux)',0,.2,0,.005],['gsat','Hue vs Sat : saturation des verts',0,2,1,.01]],
+  f:(c,p)=>{let o=c.map(v=>{const t=v+p.s*.18*Math.sin(2*Math.PI*v);return cl(p.blk+t*(1-p.blk))});const[h]=hsv(...o);const y=lum(...o);const wg=Math.max(0,1-Math.abs(h-110)/45);const k=1+(p.gsat-1)*wg;return o.map(v=>cl(y+(v-y)*k))},
+  note:'La courbe en S donne du relief sans écraser les extrêmes. Hue vs Sat ne modifie qu’une teinte : ici, seulement l’herbe et la colline.'},
+ qual:{s:[['hc','Teinte prélevée (°)',0,360,215,1],['hw','Largeur de teinte (°)',5,90,30,1],['show','Surbrillance (0/1)',0,1,1,1],['adj','Correction sur la sélection',-1,1,0,.01]],
+  f:(c,p)=>{const[h,s,v]=hsv(...c);let dd=Math.abs(h-p.hc);dd=Math.min(dd,360-dd);const m=(1-smooth(p.hw*.5,p.hw,dd))*smooth(.08,.2,s);
+   if(p.show>=.5){const y=lum(...c);return[y*.35+m*.65,y*.35+m*.65,y*.35+m*.65]}
+   return c.map((x,i)=>cl(x+(i===2?p.adj*.25:-p.adj*.12)*m))},
+  note:'Avec la surbrillance, ce qui est sélectionné apparaît en blanc. Réglez teinte et largeur jusqu’à ne garder que le ciel, puis coupez la surbrillance et corrigez.'},
+ win:{s:[['cx','Position X',0,1,.51,.01],['cy','Position Y',0,1,.55,.01],['r','Taille',.05,.6,.22,.01],['soft','Adoucissement',0,.4,.12,.01],['in','Intérieur : luminosité',-.5,.5,.15,.01],['out','Extérieur : luminosité',-.6,.3,-.25,.01]],
+  f:(c,p,x,y)=>{const dx=(x/LW-p.cx)*LW/LH,dy=y/LH-p.cy;const d=Math.sqrt(dx*dx+dy*dy);const m=1-smooth(p.r,p.r+p.soft+.001,d);const k=Math.pow(2,p.in*m+p.out*(1-m));return c.map(v=>cl(v*k))},
+  note:'Une fenêtre ronde sur le visage : intérieur légèrement éclairci, extérieur assombri. Plus l’adoucissement est grand, plus l’effet est invisible.'},
+ slice:{s:[['rh','Rouge : Hue',-30,30,0,1],['rd','Rouge : Density',-1,1,0,.01],['rs','Rouge : Saturation',-1,1,0,.01]],
+  f:(c,p)=>{const[h,s]=hsv(...c);let dd=Math.min(Math.abs(h-0),360-Math.abs(h-0));const m=(1-smooth(20,45,dd))*smooth(.15,.35,s);let[r,g,b]=c;const y=lum(r,g,b);
+   const k=1+p.rs*m;r=y+(r-y)*k;g=y+(g-y)*k;b=y+(b-y)*k;const dk=1-(p.rd*.35+Math.max(0,p.rs)*.15)*m;r*=dk;g*=dk;b*=dk;if(p.rh){const t=p.rh/30*m;g+= t*.25*r;b-=t*.1*r}return[r,g,b].map(cl)},
+  note:'Dans ColorSlice, augmenter la saturation fonce aussi la couleur, comme sur pellicule : la chemise devient plus profonde, pas fluo.'},
+ log:{log:1,s:[['conv','Conversion Log → Rec.709 (0 à 1)',0,1,0,.01]],
+  f:(c,p,x,y,o)=>c.map((v,i)=>cl(v*(1-p.conv)+o[i]*p.conv)),
+  note:'À 0 : l’image telle qu’enregistrée en Log, grise et plate. À 1 : convertie, elle retrouve contraste et couleurs. C’est ce que fait la gestion des couleurs.'},
+ looks:{s:[['look','Look (0 neutre, 1 chaleureux, 2 bleu-vert/orangé, 3 film)',0,3,0,1],['amt','Intensité',0,1,.7,.01]],
+  f:(c,p)=>{if(!p.look)return c;let[r,g,b]=c;const y=lum(r,g,b);let o;
+   if(p.look==1){o=[r*1.08+.03,g*1.02+.03,b*.9+.03].map(v=>.06+v*.9);const yy=lum(...o);o=o.map(v=>yy+(v-yy)*.85)}
+   else if(p.look==2){const sh=1-smooth(.1,.6,y),hi=smooth(.35,.9,y);o=[r-.06*sh+.07*hi,g+.02*sh+.02*hi,b+.07*sh-.07*hi].map(v=>(v-.45)*1.12+.45)}
+   else{o=[r,g,b].map(v=>{const t=v+.12*Math.sin(2*Math.PI*v);return .04+t*.9});const yy=lum(...o);o=o.map(v=>yy+(v-yy)*.8);o[0]+=.02;o[2]-=.02}
+   return[r,g,b].map((v,i)=>cl(v+(o[i]-v)*p.amt))},
+  note:'Trois ambiances appliquées à la même image corrigée. Dosez avec l’intensité : un look réussi reste discret.'}
+};
+function labHTML(id){const L=LAB[id];return `<div class="lab" data-lab="${id}"><div class="labfig"><canvas width="${LW}" height="${LH}" class="labimg" aria-label="Image de démonstration"></canvas><canvas width="${LW}" height="120" class="labwave" aria-label="Forme d’onde"></canvas><p class="cap">Image de démonstration dessinée par l’application, et sa forme d’onde. Simulation simplifiée : le principe est le même que dans Resolve, les valeurs exactes diffèrent.</p></div><div class="labctl">${L.s.map(s=>`<label for="lab-${id}-${s[0]}">${s[1]} <output id="o-${id}-${s[0]}">${s[4]}</output></label><input type="range" id="lab-${id}-${s[0]}" min="${s[2]}" max="${s[3]}" step="${s[5]}" value="${s[4]}">`).join('')}<div class="labbtn"><button class="btn" data-reset>Réinitialiser</button><button class="btn" data-ab>Avant / après</button></div><p class="labnote">${L.note}</p></div></div>`}
+function labRun(root){const id=root.dataset.lab,L=LAB[id];const key=L.log?'l':'n';if(!SRC.n)SRC.n=scene(0);if(!SRC.l)SRC.l=scene(1);
+ const src=SRC[key],orig=SRC.n,img=root.querySelector('.labimg').getContext('2d'),wv=root.querySelector('.labwave').getContext('2d');let bypass=false;
+ const inputs=[...root.querySelectorAll('input[type=range]')];
+ const draw=()=>{const p={};L.s.forEach(s=>{const el=root.querySelector('#lab-'+id+'-'+s[0]);p[s[0]]=+el.value;root.querySelector('#o-'+id+'-'+s[0]).textContent=(+el.value).toFixed(s[5]<1?2:0)});
+  const out=img.createImageData(LW,LH),d=src.data,o=out.data,od=orig.data;const col=new Uint16Array(LW*64);
+  for(let y=0;y<LH;y++)for(let x=0;x<LW;x++){const i=(y*LW+x)*4;const c=[d[i]/255,d[i+1]/255,d[i+2]/255];const r=bypass?c:L.f(c,p,x,y,[od[i]/255,od[i+1]/255,od[i+2]/255]);
+   o[i]=r[0]*255;o[i+1]=r[1]*255;o[i+2]=r[2]*255;o[i+3]=255;const yy=Math.round(cl(lum(...r))*63);col[x*64+yy]++}
+  img.putImageData(out,0,0);wv.fillStyle='#111315';wv.fillRect(0,0,LW,120);wv.strokeStyle='#3a3f45';[0,.5,1].forEach(t=>{wv.beginPath();wv.moveTo(0,8+t*104);wv.lineTo(LW,8+t*104);wv.stroke()});
+  for(let x=0;x<LW;x+=2)for(let k=0;k<64;k++){const n=col[x*64+k]+col[(x+1)*64+k];if(n){wv.fillStyle=`rgba(140,230,150,${Math.min(1,n/6)})`;wv.fillRect(x,112-k*104/63-1,2,2)}}
+  wv.fillStyle='#a3a8ae';wv.font='11px sans-serif';wv.fillText('blanc',4,14);wv.fillText('noir',4,116)};
+ inputs.forEach(el=>el.addEventListener('input',draw));
+ root.querySelector('[data-reset]').onclick=()=>{L.s.forEach(s=>root.querySelector('#lab-'+id+'-'+s[0]).value=s[4]);draw()};
+ const ab=root.querySelector('[data-ab]');ab.onclick=()=>{bypass=!bypass;ab.textContent=bypass?'Voir l’effet':'Avant / après';draw()};
+ draw()}
+
 const tx=(x,y,t,o='')=>`<text x="${x}" y="${y}" font-size="14" fill="#eef0f2" ${o}>${t}</text>`;
 function flow(){const b=(x,t,c)=>`<rect x="${x}" y="70" width="210" height="90" rx="10" fill="var(--node)" stroke="${c}" stroke-width="2.5"/>${tx(x+105,122,t,'text-anchor="middle" font-size="17" font-weight="600"')}`;
  return `<svg viewBox="0 0 760 230" role="img" aria-label="Corriger, isoler, créer">${b(20,'1. Corriger','#3d8bfd')}${b(275,'2. Isoler','#b06cf0')}${b(530,'3. Créer le look','#f0892c')}<path d="M232 115h38M487 115h38" stroke="var(--wh)" stroke-width="2.5"/>${tx(125,190,'image juste','text-anchor="middle" fill="#a3a8ae"')}${tx(380,190,'zones précises','text-anchor="middle"')}${tx(635,190,'ambiance','text-anchor="middle"')}</svg>`}
@@ -299,11 +506,13 @@ function show(i){cur=i;save();const l=L[i],v=LV[l.lv];
  document.getElementById('main').innerHTML=`<span class="tag" style="background:${v.c}">${v.n}</span><h2>${i+1}. ${l.t}</h2><p class="lead">${l.lead}</p>
  <div class="fig">${draw(l.dia)}</div><p class="cap">${l.cap}</p>
  ${typeof l.dia==='object'?'<div class="legend"><span><i style="background:var(--wh)"></i>image qui circule de nœud en nœud</span><span><i style="background:var(--or)"></i>nœud mis en valeur</span></div>':''}
+ ${(LABS[l.t]||[]).length?`<h3>Laboratoire : essayez vous-même</h3>${LABS[l.t].map(labHTML).join('')}`:''}
  ${l.dia2?`<div class="fig" style="margin-top:14px;min-height:0">${draw(l.dia2)}</div>`:''}
- <div class="cols"><div><h3>Pas à pas</h3><ol class="steps">${l.steps.map(s=>`<li>${s}</li>`).join('')}</ol><div class="card tip" style="margin-top:16px"><b>Bon à savoir.</b> ${l.tip}</div>${X[l.t]?`<h3>Fonctions clés</h3><table class="fn">${X[l.t].fn.map(f=>`<tr><th>${f[0]}</th><td>${f[1]}</td></tr>`).join('')}</table><h3>Astuces</h3><ul class="tips">${X[l.t].tips.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}<p class="ref">Dans le manuel : ${l.ref}</p></div>
+ <div class="cols"><div><h3>Pas à pas</h3><ol class="steps">${l.steps.map(s=>`<li>${s}</li>`).join('')}</ol><div class="card tip" style="margin-top:16px"><b>Bon à savoir.</b> ${l.tip}</div><p class="ref">Dans le manuel : ${l.ref}</p></div>
  <div class="card quiz"><h3 style="margin-top:0">Vérifiez vos acquis</h3>${l.q.map((q,qi)=>`<div class="q" data-q="${qi}"><p>${q[0]}</p>${q[1].map((o,oi)=>`<button class="opt" data-q="${qi}" data-o="${oi}">${o}</button>`).join('')}<div class="fb" id="fb${qi}"></div></div>`).join('')}<p class="fb" id="res">${done[i]?'Leçon déjà validée.':'Répondez juste aux deux questions pour valider la leçon.'}</p></div></div>
+ <div>${X[l.t]?`<h3>Fonctions clés, en détail</h3><table class="fn stack"><thead><tr><th>Réglage</th><th>Ce qu’il fait</th><th>Quand l’utiliser</th></tr></thead><tbody>${X[l.t].fn.map(f=>`<tr><th>${f[0]}</th><td>${f[1]}</td><td>${f[2]||''}</td></tr>`).join('')}</tbody></table><h3>Astuces</h3><ul class="tips">${X[l.t].tips.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}</div>
  <div class="pager"><button class="btn" id="prev" ${i===0?'disabled':''}>Leçon précédente</button><button class="btn main" id="next">${i===L.length-1?'Revenir au début':'Leçon suivante'}</button></div>`;
- nav();try{history.replaceState(null,'','#lecon-'+(i+1))}catch(e){}
+ document.querySelectorAll('.lab').forEach(labRun);nav();try{history.replaceState(null,'','#lecon-'+(i+1))}catch(e){}
  const ok=new Set();
  document.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{const qi=+b.dataset.q,oi=+b.dataset.o,q=l.q[qi];
   document.querySelectorAll(`.opt[data-q="${qi}"]`).forEach(x=>x.classList.remove('good','bad'));
